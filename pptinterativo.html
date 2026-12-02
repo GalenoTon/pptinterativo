@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Accountability Valia (LHH) — Experiência Interativa</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Bricolage Grotesque & Figtree -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            aubergine: {
+              DEFAULT: '#521258',
+              deep: '#3B0B40',
+              medium: '#681970'
+            },
+            magenta: {
+              DEFAULT: '#C50E6E',
+              hover: '#A80A5C'
+            },
+            lavender: {
+              DEFAULT: '#F4E8F8',
+              bg: '#FAF5FB',
+              border: '#EAD9F0'
+            },
+            gold: {
+              DEFAULT: '#F6C844',
+              light: '#FEF9E7'
+            }
+          },
+          fontFamily: {
+            display: ['"Bricolage Grotesque"', 'sans-serif'],
+            sans: ['"Figtree"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Figtree', sans-serif;
+      background-color: #FAF5FB;
+      color: #521258;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Bricolage Grotesque', sans-serif;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.28s ease-out forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media print {
+      body { background: #FFFFFF !important; color: #111111 !important; }
+      .no-print { display: none !important; }
+      .print-area { box-shadow: none !important; border: 1px solid #D1D5DB !important; }
+      @page { size: A4 portrait; margin: 14mm; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-magenta selection:text-white">
+
+  <!-- TOAST DE FEEDBACK -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+  <!-- MODAL DE CONFIRMAÇÃO -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-aubergine-deep/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-xl border border-lavender-border fade-in">
+      <h3 id="confirm-title" class="text-lg font-bold text-aubergine mb-2">Confirmar</h3>
+      <p id="confirm-message" class="text-sm text-gray-600 mb-6"></p>
+      <div class="flex justify-end gap-2.5">
+        <button id="confirm-cancel-btn" type="button" class="px-4 py-2 rounded-full bg-lavender text-aubergine font-semibold text-xs cursor-pointer">
+          Cancelar
+        </button>
+        <button id="confirm-ok-btn" type="button" class="px-5 py-2 rounded-full bg-magenta text-white font-bold text-xs cursor-pointer">
+          Confirmar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEADER MINIMALISTA -->
+  <header id="site-header" class="hidden bg-white/95 backdrop-blur-xs sticky top-0 z-40 border-b border-lavender-border/60 no-print">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <button type="button" onclick="navigate('/')" class="flex items-center gap-2 cursor-pointer">
+        <span class="font-display font-extrabold text-xl tracking-tight text-aubergine">LHH</span>
+        <span class="font-sans font-medium text-xs tracking-[0.22em] text-aubergine/80 uppercase">VALIA</span>
+      </button>
+
+      <div class="flex items-center gap-3">
+        <span class="inline-flex items-center gap-1.5 text-xs font-medium text-gray-500">
+          <svg class="w-3.5 h-3.5 text-aubergine" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+          </svg>
+          <span>Respostas salvas</span>
+        </span>
+        <button type="button" onclick="navigate('/')" class="text-xs font-semibold px-3.5 py-1.5 rounded-full bg-lavender text-aubergine hover:bg-aubergine hover:text-white transition cursor-pointer">
+          Início
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra Segmentada de 4 Etapas -->
+    <div id="journey-subbar" class="hidden bg-white pb-3 px-4 sm:px-6">
+      <div class="max-w-3xl mx-auto grid grid-cols-4 gap-2" id="subbar-segments"></div>
+    </div>
+  </header>
+
+  <!-- ÁREA PRINCIPAL -->
+  <main id="app-root" class="flex-grow w-full"></main>
+
+  <!-- RODAPÉ SIMPLES -->
+  <footer class="bg-white border-t border-lavender-border/70 py-4 no-print">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 flex items-center justify-between text-xs text-gray-500">
+      <span><strong class="text-aubergine">LHH VALIA</strong> · Workshop 1: Accountability</span>
+      <button type="button" onclick="navigate('/painel')" class="text-gray-500 hover:text-aubergine underline underline-offset-4 cursor-pointer">
+        Área da facilitadora
+      </button>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. CONTEÚDO ENXUTO (4 ETAPAS · 1 IDEIA POR TELA)
+    // =========================================================================
+
+    const DIMENSION_CARDS = [
+      {
+        id: 'c1',
+        text: 'Agir mesmo sem garantia de sucesso',
+        dimension: 'Mentalidade',
+        tip: 'Mentalidade é sair da autoproteção e escolher ser alguém com quem o time pode contar.'
+      },
+      {
+        id: 'c2',
+        text: 'Conectar a entrega ao propósito de construir futuros melhores para o participante',
+        dimension: 'Sentido',
+        tip: 'Sentido é o "porquê" que transforma obrigação em cuidado genuíno com o participante.'
+      },
+      {
+        id: 'c3',
+        text: 'Fechar toda reunião com próximo passo, dono e prazo combinados',
+        dimension: 'Mecanismos',
+        tip: 'Mecanismos são rituais simples que tornam fácil escolher assumir no dia a dia.'
+      }
+    ];
+
+    const QUICK_DILEMMA = {
+      title: 'O participante sem dono entre duas áreas',
+      context: 'Uma demanda de um participante da Valia está parada há 4 dias porque cruza duas áreas e ninguém assumiu o destravamento.',
+      options: [
+        {
+          label: 'Chamo os pontos focais das duas áreas para uma conversa rápida de 15 min e acompanho até resolver.',
+          best: true,
+          feedback: 'Perfeito! Você colocou o sentido ("Todos pelo Cliente") acima das fronteiras de área.'
+        },
+        {
+          label: 'Envio um e-mail formalizando que a minha parte acabou e aguardo alguém definir o dono.',
+          best: false,
+          feedback: 'Isso apenas protege sua caixa de entrada — parecer accountable não é ser accountable.'
+        }
+      ]
+    };
+
+    const HABIT_SUGGESTIONS = [
+      'Avisar cedo quando algo vai atrasar',
+      'Pedir feedback sobre o meu impacto',
+      'Fechar toda reunião com dono e prazo',
+      'Levar o problema já com uma proposta'
+    ];
+
+    // =========================================================================
+    // 2. ESTADO LOCAL (localStorage)
+    // =========================================================================
+
+    const STORAGE_KEY = 'valia-w1-simple-v1';
+
+    function defaultState() {
+      return {
+        step: 0, // 0 a 3 (4 etapas)
+        cardIdx: 0, // 0 a 2 (3 cartas)
+        name: '',
+        cardAnswers: {}, // { c1: 'Mentalidade', ... }
+        dilemmaChoice: null,
+        commitment: { action: '', who: '', when: '', metric: '' },
+        checkins: [], // [{ date, note }]
+        completed: false
+      };
+    }
+
+    let state = loadState();
+    let currentRoute = '/';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        return { ...defaultState(), ...JSON.parse(raw) };
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // =========================================================================
+    // 3. UTILITÁRIOS DE UI
+    // =========================================================================
+
+    function showToast(msg, isError = false) {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = `${isError ? 'bg-red-700' : 'bg-aubergine'} text-white px-4 py-2.5 rounded-full shadow-lg text-xs font-semibold fade-in pointer-events-auto`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    function openConfirm(title, message, onOk) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      modal.classList.remove('hidden');
+
+      const close = () => modal.classList.add('hidden');
+      document.getElementById('confirm-cancel-btn').onclick = close;
+      document.getElementById('confirm-ok-btn').onclick = () => {
+        close();
+        onOk();
+      };
+    }
+
+    function copyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Cartão copiado!');
+      } catch (e) {
+        showToast('Não foi possível copiar.', true);
+      }
+      document.body.removeChild(ta);
+    }
+
+    function esc(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // 4. ROTEADOR SPA
+    // =========================================================================
+
+    function navigate(route) {
+      currentRoute = route;
+      window.location.hash = route === '/' ? '' : route;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.addEventListener('hashchange', () => {
+      const h = window.location.hash.replace('#', '') || '/';
+      if (h !== currentRoute) {
+        currentRoute = h;
+        render();
+      }
+    });
+
+    function render() {
+      const header = document.getElementById('site-header');
+      const subbar = document.getElementById('journey-subbar');
+      const root = document.getElementById('app-root');
+
+      if (currentRoute === '/' || currentRoute === '') {
+        header.classList.add('hidden');
+        subbar.classList.add('hidden');
+        root.innerHTML = viewHome();
+      } else if (currentRoute === '/jornada') {
+        header.classList.remove('hidden');
+        subbar.classList.remove('hidden');
+        renderSegments();
+        root.innerHTML = viewJourney();
+      } else if (currentRoute === '/pratica') {
+        header.classList.remove('hidden');
+        subbar.classList.add('hidden');
+        root.innerHTML = viewPractice();
+      } else if (currentRoute === '/painel') {
+        header.classList.remove('hidden');
+        subbar.classList.add('hidden');
+        root.innerHTML = viewPanel();
+      } else {
+        navigate('/');
+      }
+    }
+
+    function renderSegments() {
+      const s = Math.min(3, Math.max(0, state.step));
+      document.getElementById('subbar-segments').innerHTML = [0, 1, 2, 3].map(i => {
+        const cls = i < s ? 'bg-magenta' : i === s ? 'bg-aubergine' : 'bg-gray-200';
+        return `<button type="button" onclick="goStep(${i})" class="h-1.5 rounded-full transition-all cursor-pointer ${cls}"></button>`;
+      }).join('');
+    }
+
+    function goStep(idx) {
+      if (idx > 0 && !state.name.trim()) {
+        showToast('Digite seu nome para continuar.', true);
+        return;
+      }
+      state.step = idx;
+      saveState();
+      render();
+    }
+
+    function prevStep() {
+      if (state.step > 0) {
+        state.step--;
+        saveState();
+        render();
+      }
+    }
+
+    function nextStep() {
+      if (state.step === 0 && !state.name.trim()) {
+        showToast('Digite seu nome antes de continuar.', true);
+        return;
+      }
+      if (state.step < 3) {
+        state.step++;
+        saveState();
+        render();
+      }
+    }
+
+    function resetAll() {
+      openConfirm('Reiniciar jogo?', 'Suas respostas atuais serão apagadas.', () => {
+        state = defaultState();
+        saveState();
+        showToast('Jogo reiniciado.');
+        render();
+      });
+    }
+
+    // =========================================================================
+    // 5. TELA INICIAL (/)
+    // =========================================================================
+
+    function viewHome() {
+      const hasProgress = state.name.trim().length > 0 || state.step > 0;
+
+      return `
+        <div class="fade-in">
+          <!-- Topbar branca -->
+          <div class="bg-white border-b border-lavender-border/70">
+            <div class="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="font-display font-extrabold text-xl tracking-tight text-aubergine">LHH</span>
+                <span class="font-sans font-medium text-xs tracking-[0.22em] text-aubergine/80 uppercase">VALIA</span>
+              </div>
+              <span class="px-3.5 py-1 rounded-full bg-lavender text-aubergine text-xs font-bold">
+                Workshop 1 · Accountability
+              </span>
+            </div>
+          </div>
+
+          <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-10 pb-14 space-y-8">
+            <div class="text-center space-y-3">
+              <h1 class="text-4xl sm:text-5xl font-extrabold text-aubergine tracking-tight leading-tight">
+                Accountability: <span class="text-magenta">a escolha é sua.</span>
+              </h1>
+              <p class="text-sm sm:text-base text-gray-600 max-w-xl mx-auto">
+                Um jogo rápido em 4 passos para conectar o conceito do Workshop 1 ao seu compromisso de 30 dias.
+              </p>
+            </div>
+
+            <!-- Duas opções simples -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div class="bg-white rounded-3xl p-7 border border-lavender-border shadow-xs flex flex-col justify-between space-y-6">
+                <div>
+                  <span class="text-xs font-bold text-magenta">4 passos · ~5 min</span>
+                  <h2 class="text-xl font-bold text-aubergine mt-1 mb-2">Não pude ir ao encontro</h2>
+                  <p class="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                    Jogue as 3 Dimensões, teste uma escolha real e monte seu cartão para o Workshop 2 (PDI).
+                  </p>
+                </div>
+                <button type="button" onclick="navigate('/jornada')" class="w-full bg-magenta hover:bg-magenta-hover text-white font-display font-bold py-3.5 px-6 rounded-full transition flex items-center justify-center gap-2 cursor-pointer">
+                  <span>${hasProgress ? 'Continuar jogo' : 'Começar agora'}</span>
+                  <span>→</span>
+                </button>
+              </div>
+
+              <div class="bg-white rounded-3xl p-7 border border-lavender-border shadow-xs flex flex-col justify-between space-y-6">
+                <div>
+                  <span class="text-xs font-bold text-aubergine/70">Sustentação · 30 dias</span>
+                  <h2 class="text-xl font-bold text-aubergine mt-1 mb-2">Participei do presencial</h2>
+                  <p class="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                    Acompanhe seu compromisso diário e faça check-ins rápidos até o próximo encontro.
+                  </p>
+                </div>
+                <button type="button" onclick="navigate('/pratica')" class="w-full bg-lavender hover:bg-aubergine text-aubergine hover:text-white font-display font-bold py-3.5 px-6 rounded-full transition flex items-center justify-center gap-2 cursor-pointer">
+                  <span>Ir para minha prática</span>
+                  <span>→</span>
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. JORNADA EM 4 PASSOS SIMPLES (/jornada)
+    // =========================================================================
+
+    function viewJourney() {
+      const s = state.step;
+      let content = '';
+
+      if (s === 0) content = step1_Welcome();
+      else if (s === 1) content = step2_DimensionsGame();
+      else if (s === 2) content = step3_Dilemma();
+      else content = step4_Commitment();
+
+      return `
+        <div class="min-h-[calc(100vh-130px)] flex flex-col justify-between fade-in">
+          <div class="max-w-3xl w-full mx-auto px-4 sm:px-6 pt-7 pb-10">
+            ${content}
+          </div>
+
+          <!-- Rodapé fixo limpo -->
+          <div class="bg-white border-t border-lavender-border/80 py-4 px-4 sm:px-6 no-print">
+            <div class="max-w-3xl mx-auto flex items-center justify-between">
+              <div class="flex items-center gap-4">
+                <button type="button" onclick="prevStep()" ${s === 0 ? 'disabled' : ''} class="text-sm font-semibold text-aubergine hover:text-magenta disabled:opacity-30 transition flex items-center gap-1.5 cursor-pointer">
+                  <span>←</span>
+                  <span>Voltar</span>
+                </button>
+                <button type="button" onclick="resetAll()" class="text-xs text-gray-400 hover:text-red-600 cursor-pointer">
+                  Reiniciar
+                </button>
+              </div>
+
+              ${s < 3 ? `
+                <button type="button" onclick="nextStep()" class="bg-magenta hover:bg-magenta-hover text-white font-display font-bold px-8 py-3 rounded-full shadow-xs transition flex items-center gap-2 cursor-pointer">
+                  <span>Continuar</span>
+                  <span>→</span>
+                </button>
+              ` : `
+                <button type="button" onclick="finishJourney()" class="bg-magenta hover:bg-magenta-hover text-white font-display font-bold px-7 py-3 rounded-full shadow-xs transition flex items-center gap-2 cursor-pointer">
+                  <span>Concluir</span>
+                  <span>→</span>
+                </button>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // PASSO 1: Acolhimento + Nome
+    function step1_Welcome() {
+      return `
+        <div class="space-y-6">
+          <div class="bg-aubergine text-white rounded-3xl px-6 py-5 sm:px-8">
+            <p class="text-sm leading-relaxed">
+              <strong class="text-gold">Que bom ter você aqui:</strong> "Ah, que pena, você perdeu o nosso encontro! Nada substitui a troca ao vivo com a turma, mas vou tentar te trazer o essencial do que aconteceu lá."
+            </p>
+          </div>
+
+          <h2 class="text-2xl sm:text-3xl font-bold text-aubergine">Antes de jogar, quem é você?</h2>
+
+          <div class="bg-white rounded-3xl p-6 sm:p-7 border border-lavender-border">
+            <div>
+              <label class="block text-xs font-medium text-gray-500 mb-2">Seu nome</label>
+              <input
+                type="text"
+                value="${esc(state.name)}"
+                oninput="state.name = this.value; saveState();"
+                placeholder="Digite seu nome..."
+                class="w-full px-5 py-3.5 rounded-full bg-lavender/60 focus:bg-white border border-transparent focus:border-magenta outline-none text-base font-semibold text-aubergine"
+              >
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // PASSO 2: Jogo das 3 Dimensões (apenas 3 cartas — 1 por dimensão!)
+    function step2_DimensionsGame() {
+      const idx = Math.min(2, Math.max(0, state.cardIdx || 0));
+      const card = DIMENSION_CARDS[idx];
+      const chosen = state.cardAnswers[card.id];
+      const isRight = chosen === card.dimension;
+
+      return `
+        <div class="space-y-6">
+          <div class="bg-aubergine text-white rounded-3xl px-6 py-4 sm:px-8">
+            <p class="text-xs sm:text-sm leading-relaxed">
+              <strong class="text-gold">Quem lidera:</strong> cuidado para não confundir clareza com controle. <strong class="text-gold">Quem é liderado:</strong> cuidado para não esperar a clareza perfeita para agir.
+            </p>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-2xl sm:text-3xl font-bold text-aubergine">Jogo: em qual dimensão isso mora?</h2>
+              <span class="text-xs font-semibold text-gray-500">${idx + 1} de 3</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              ${[0, 1, 2].map(i => {
+                const cls = i < idx ? 'bg-magenta' : i === idx ? 'bg-aubergine' : 'bg-gray-200';
+                return `<button type="button" onclick="state.cardIdx = ${i}; saveState(); render();" class="h-1.5 rounded-full cursor-pointer ${cls}"></button>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 sm:p-8 border border-lavender-border shadow-xs space-y-6">
+            <div>
+              <span class="block text-xs font-medium text-gray-500 mb-2">Em qual dimensão isso mora?</span>
+              <h3 class="text-xl sm:text-2xl font-bold text-aubergine leading-snug">${card.text}</h3>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              ${['Mentalidade', 'Sentido', 'Mecanismos'].map(dim => {
+                let btnCls = 'bg-lavender text-aubergine hover:bg-aubergine hover:text-white';
+                if (chosen === dim) {
+                  btnCls = isRight ? 'bg-aubergine text-white' : 'bg-magenta text-white';
+                }
+                return `
+                  <button type="button" onclick="pickDimension('${card.id}', '${dim}')" class="py-3.5 px-5 rounded-full font-display font-bold text-sm transition cursor-pointer ${btnCls}">
+                    ${dim}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${chosen ? `
+              <div class="p-4 rounded-2xl bg-lavender/60 text-xs sm:text-sm text-aubergine flex flex-col sm:flex-row sm:items-center justify-between gap-3 fade-in">
+                <div>
+                  <strong>${isRight ? '✓ Acertou!' : `Dimensão: ${card.dimension}.`}</strong> ${card.tip}
+                </div>
+                ${idx < 2 ? `
+                  <button type="button" onclick="state.cardIdx = ${idx + 1}; saveState(); render();" class="px-4 py-2 rounded-full bg-aubergine text-white text-xs font-bold shrink-0 cursor-pointer">
+                    Próxima →
+                  </button>
+                ` : ''}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function pickDimension(id, dim) {
+      state.cardAnswers[id] = dim;
+      saveState();
+      render();
+    }
+
+    // PASSO 3: 1 Dilema Prático
+    function step3_Dilemma() {
+      const choice = state.dilemmaChoice;
+
+      return `
+        <div class="space-y-6">
+          <div class="bg-aubergine text-white rounded-3xl px-6 py-4 sm:px-8">
+            <p class="text-xs sm:text-sm leading-relaxed">
+              <strong class="text-gold">Accountability é escolhida, não imposta:</strong> quando é imposta, a energia vai para parecer responsável. Quando é escolhida, o problema aparece cedo e vira solução.
+            </p>
+          </div>
+
+          <h2 class="text-2xl sm:text-3xl font-bold text-aubergine">Como você agiria nessa situação?</h2>
+
+          <div class="bg-white rounded-3xl p-6 sm:p-8 border border-lavender-border shadow-xs space-y-5">
+            <div>
+              <span class="text-xs font-bold text-magenta">${QUICK_DILEMMA.title}</span>
+              <p class="text-base font-semibold text-aubergine mt-1 leading-relaxed">${QUICK_DILEMMA.context}</p>
+            </div>
+
+            <div class="space-y-3">
+              ${QUICK_DILEMMA.options.map((opt, idx) => {
+                let cls = 'bg-lavender/70 text-aubergine hover:bg-lavender';
+                if (choice === idx) {
+                  cls = opt.best ? 'bg-aubergine text-white' : 'bg-magenta text-white';
+                }
+                return `
+                  <button type="button" onclick="state.dilemmaChoice = ${idx}; saveState(); render();" class="w-full text-left px-5 py-4 rounded-2xl text-xs sm:text-sm font-medium transition cursor-pointer ${cls}">
+                    ${opt.label}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${choice !== null ? `
+              <div class="p-4 rounded-2xl bg-lavender/60 text-xs sm:text-sm text-aubergine fade-in">
+                ${QUICK_DILEMMA.options[choice].feedback}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    // PASSO 4: Cartão de Compromisso de 30 Dias
+    function step4_Commitment() {
+      const c = state.commitment;
+
+      return `
+        <div class="space-y-6">
+          <div class="bg-aubergine text-white rounded-3xl px-6 py-4 sm:px-8 no-print">
+            <p class="text-xs sm:text-sm leading-relaxed">
+              <strong class="text-gold">Último passo:</strong> seu compromisso vira a primeira linha do seu <strong>PDI no Workshop 2</strong>.
+            </p>
+          </div>
+
+          <h2 class="text-2xl sm:text-3xl font-bold text-aubergine no-print">Meu compromisso de 30 dias</h2>
+
+          <!-- Sugestões em pílula -->
+          <div class="flex flex-wrap gap-2 no-print">
+            ${HABIT_SUGGESTIONS.map(h => `
+              <button type="button" onclick="state.commitment.action = '${esc(h)}'; saveState(); render();" class="text-xs font-semibold px-3.5 py-1.5 rounded-full bg-lavender text-aubergine hover:bg-aubergine hover:text-white transition cursor-pointer">
+                + ${h}
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="print-area bg-white rounded-3xl border border-lavender-border overflow-hidden shadow-xs">
+            <div class="bg-aubergine text-white px-6 py-4 flex items-center justify-between">
+              <span class="text-xs font-bold text-gold">Cartão de Compromisso · ${esc(state.name || 'Participante Valia')}</span>
+              <span class="text-[11px] text-white/75">Workshop 1 → PDI</span>
+            </div>
+
+            <div class="p-6 space-y-4">
+              <div>
+                <label class="block text-xs font-bold text-aubergine mb-1.5">O que vou fazer diferente *</label>
+                <input type="text" value="${esc(c.action)}" oninput="state.commitment.action = this.value; saveState();" placeholder="Escolha um hábito acima ou escreva o seu..." class="w-full px-4 py-3 rounded-full bg-lavender/40 border border-lavender-border focus:border-magenta focus:bg-white outline-none text-sm">
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-aubergine mb-1.5">Com quem? *</label>
+                  <input type="text" value="${esc(c.who)}" oninput="state.commitment.who = this.value; saveState();" placeholder="Ex: Meu time ou liderança" class="w-full px-4 py-3 rounded-full bg-lavender/40 border border-lavender-border focus:border-magenta focus:bg-white outline-none text-sm">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-aubergine mb-1.5">Até quando? *</label>
+                  <input type="text" value="${esc(c.when)}" oninput="state.commitment.when = this.value; saveState();" placeholder="Ex: Próximos 30 dias" class="w-full px-4 py-3 rounded-full bg-lavender/40 border border-lavender-border focus:border-magenta focus:bg-white outline-none text-sm">
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-aubergine mb-1.5">Como saberei que funcionou? *</label>
+                <input type="text" value="${esc(c.metric)}" oninput="state.commitment.metric = this.value; saveState();" placeholder="Ex: Todas as reuniões com dono e prazo" class="w-full px-4 py-3 rounded-full bg-lavender/40 border border-lavender-border focus:border-magenta focus:bg-white outline-none text-sm">
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-3 no-print">
+            <button type="button" onclick="window.print()" class="px-5 py-2.5 rounded-full bg-lavender text-aubergine font-bold text-xs hover:bg-aubergine hover:text-white transition cursor-pointer">
+              Imprimir / Salvar PDF
+            </button>
+            <button type="button" onclick="copyCard()" class="px-5 py-2.5 rounded-full bg-aubergine text-white font-bold text-xs hover:bg-aubergine-medium transition cursor-pointer">
+              Copiar cartão
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function copyCard() {
+      const c = state.commitment;
+      copyText(`LHH VALIA | Workshop 1: Accountability\nParticipante: ${state.name}\n• Compromisso: ${c.action}\n• Com quem: ${c.who}\n• Até quando: ${c.when}\n• Indicador: ${c.metric}`);
+    }
+
+    function finishJourney() {
+      const c = state.commitment;
+      if (!c.action.trim() || !c.who.trim() || !c.when.trim() || !c.metric.trim()) {
+        showToast('Preencha os 4 campos do cartão antes de concluir.', true);
+        return;
+      }
+      state.completed = true;
+      saveState();
+      showToast('Compromisso salvo!');
+      navigate('/pratica');
+    }
+
+    // =========================================================================
+    // 7. PRÁTICA DIÁRIA SIMPLES (/pratica)
+    // =========================================================================
+
+    function viewPractice() {
+      const c = state.commitment;
+      const hasCard = c.action.trim().length > 0;
+
+      return `
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 py-8 fade-in space-y-6">
+          <div class="bg-aubergine text-white rounded-3xl px-6 py-5 sm:px-8">
+            <span class="text-xs font-bold text-gold block mb-1">Sustentação · 30 Dias</span>
+            <h1 class="text-2xl sm:text-3xl font-bold">Minha Prática de Accountability</h1>
+          </div>
+
+          ${!hasCard ? `
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-lavender-border space-y-4">
+              <p class="text-sm text-gray-600">Ainda não registrou seu compromisso? Preencha abaixo:</p>
+              <input type="text" id="p-name" value="${esc(state.name)}" placeholder="Seu nome" class="w-full px-4 py-3 rounded-full bg-lavender/50 text-sm">
+              <input type="text" id="p-action" placeholder="O que vou fazer diferente (compromisso)" class="w-full px-4 py-3 rounded-full bg-lavender/50 text-sm">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input type="text" id="p-who" placeholder="Com quem?" class="w-full px-4 py-3 rounded-full bg-lavender/50 text-sm">
+                <input type="text" id="p-when" value="Próximos 30 dias" placeholder="Até quando?" class="w-full px-4 py-3 rounded-full bg-lavender/50 text-sm">
+              </div>
+              <input type="text" id="p-metric" placeholder="Como saberei que funcionou?" class="w-full px-4 py-3 rounded-full bg-lavender/50 text-sm">
+              <button type="button" onclick="saveDirectPractice()" class="bg-magenta text-white font-bold text-sm px-6 py-3 rounded-full cursor-pointer">
+                Salvar compromisso
+              </button>
+            </div>
+          ` : `
+            <!-- Compromisso ativo -->
+            <div class="bg-white rounded-3xl p-6 sm:p-7 border border-lavender-border space-y-2">
+              <span class="text-xs font-bold text-magenta">Compromisso de ${esc(state.name || 'Participante')}</span>
+              <p class="text-lg font-bold text-aubergine">"${esc(c.action)}"</p>
+              <p class="text-xs text-gray-500">
+                <strong>Com quem:</strong> ${esc(c.who)} · <strong>Prazo:</strong> ${esc(c.when)} · <strong>Sucesso:</strong> ${esc(c.metric)}
+              </p>
+            </div>
+
+            <!-- Check-in rápido -->
+            <div class="bg-white rounded-3xl p-6 sm:p-7 border border-lavender-border space-y-4">
+              <h2 class="text-lg font-bold text-aubergine">Registrar check-in de hoje</h2>
+              <div class="flex flex-col sm:flex-row gap-3">
+                <input type="text" id="checkin-text" placeholder="O que você colocou em prática hoje?" class="flex-grow px-4 py-3 rounded-full bg-lavender/50 text-sm outline-none focus:bg-white border border-transparent focus:border-magenta">
+                <button type="button" onclick="addCheckin()" class="px-6 py-3 rounded-full bg-magenta hover:bg-magenta-hover text-white font-bold text-sm shrink-0 cursor-pointer">
+                  Registrar
+                </button>
+              </div>
+
+              ${state.checkins.length > 0 ? `
+                <div class="pt-3 border-t border-lavender-border/60 space-y-2">
+                  ${state.checkins.slice().reverse().map(ch => `
+                    <div class="px-4 py-2.5 rounded-2xl bg-lavender/40 text-xs flex justify-between gap-2">
+                      <span class="text-aubergine font-medium">${esc(ch.note)}</span>
+                      <span class="text-gray-400 shrink-0">${ch.date}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function saveDirectPractice() {
+      const name = document.getElementById('p-name').value.trim();
+      const action = document.getElementById('p-action').value.trim();
+      const who = document.getElementById('p-who').value.trim();
+      const when = document.getElementById('p-when').value.trim();
+      const metric = document.getElementById('p-metric').value.trim();
+      if (!name || !action) {
+        showToast('Preencha seu nome e compromisso.', true);
+        return;
+      }
+      state.name = name;
+      state.commitment = { action, who: who || 'Time', when: when || '30 dias', metric: metric || 'Prática contínua' };
+      saveState();
+      render();
+    }
+
+    function addCheckin() {
+      const input = document.getElementById('checkin-text');
+      const note = input.value.trim();
+      if (!note) {
+        showToast('Escreva uma frase curta sobre sua prática.', true);
+        return;
+      }
+      const today = new Date().toLocaleDateString('pt-BR');
+      state.checkins.push({ date: today, note });
+      saveState();
+      showToast('Check-in salvo!');
+      render();
+    }
+
+    // =========================================================================
+    // 8. ÁREA DA FACILITADORA (/painel)
+    // =========================================================================
+
+    function viewPanel() {
+      let hits = 0;
+      DIMENSION_CARDS.forEach(c => { if (state.cardAnswers[c.id] === c.dimension) hits++; });
+
+      return `
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 py-8 fade-in space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h1 class="text-2xl font-bold text-aubergine">Resumo do Participante (Local)</h1>
+            <div class="flex gap-2">
+              <button type="button" onclick="exportJSON()" class="px-4 py-2 rounded-full bg-aubergine text-white text-xs font-bold cursor-pointer">
+                Exportar JSON
+              </button>
+              <label class="px-4 py-2 rounded-full bg-lavender text-aubergine text-xs font-bold cursor-pointer">
+                Importar JSON
+                <input type="file" accept=".json" onchange="importJSON(event)" class="hidden">
+              </label>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 border border-lavender-border space-y-4 text-sm">
+            <div class="grid grid-cols-3 gap-3 text-center">
+              <div class="p-3 rounded-2xl bg-lavender/50">
+                <span class="text-xs text-gray-500 block">Participante</span>
+                <strong class="text-aubergine">${esc(state.name || '-')}</strong>
+              </div>
+              <div class="p-3 rounded-2xl bg-lavender/50">
+                <span class="text-xs text-gray-500 block">3 Dimensões</span>
+                <strong class="text-magenta">${hits} / 3</strong>
+              </div>
+              <div class="p-3 rounded-2xl bg-lavender/50">
+                <span class="text-xs text-gray-500 block">Check-ins</span>
+                <strong class="text-aubergine">${state.checkins.length}</strong>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-lavender/40 space-y-1">
+              <span class="text-xs font-bold text-magenta">Compromisso de 30 dias</span>
+              <p class="font-bold text-aubergine">${esc(state.commitment.action || 'Não preenchido')}</p>
+              <p class="text-xs text-gray-600">Com quem: ${esc(state.commitment.who || '-')} · Prazo: ${esc(state.commitment.when || '-')} · Indicador: ${esc(state.commitment.metric || '-')}</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `valia-w1-${(state.name || 'participante').toLowerCase().replace(/\s+/g, '-')}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          state = { ...defaultState(), ...JSON.parse(ev.target.result) };
+          saveState();
+          showToast('Arquivo importado!');
+          render();
+        } catch (err) {
+          showToast('Arquivo inválido.', true);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // 9. INICIALIZAÇÃO
+    // =========================================================================
+    function init() {
+      currentRoute = window.location.hash.replace('#', '') || '/';
+      render();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  </script>
+</body>
+</html>
